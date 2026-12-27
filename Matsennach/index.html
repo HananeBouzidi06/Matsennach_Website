@@ -2631,29 +2631,162 @@ window.addEventListener("load", () => {
 // ══════════════════════════════════════════════
 // WHATSAPP BOT
 // ══════════════════════════════════════════════
-let waOpen=false,waMsgCount=0;
-function toggleWA(){waOpen?closeWA():openWA2();}
-function openWA2(){waOpen=true;document.getElementById('waWin').classList.add('on');document.getElementById('waN').style.display='none';if(waMsgCount===0)setTimeout(botHi,400);}
-function closeWA(){waOpen=false;document.getElementById('waWin').classList.remove('on');}
-function botHi(){showTyp(()=>addBot('👋 Bonjour ! Je suis l\'assistant *Matsennach Morocco* 🇲🇦\n\nComment puis-je vous aider ?',['Trouver un prestataire','Prix en MAD','Sécurité du site','Devenir prestataire']),900);}
-function sendMsg(){const inp=document.getElementById('waI'),txt=inp.value.trim();if(!txt)return;inp.value='';addU(txt);setTimeout(()=>procMsg(txt),600);}
-function sendQR(t){addU(t);setTimeout(()=>procMsg(t),600);}
-function procMsg(text){
-  const low=text.toLowerCase();
-  if(low.includes('s\'inscrire')||low.includes('inscrire maintenant')){showTyp(()=>{addBot('Super ! 🎉 Je vous redirige vers l\'inscription.',['Créer mon compte']);setTimeout(()=>openModal('provider'),400);},700);return;}
-  let m=null;for(const[k,d] of Object.entries(BOT)){if(k==='def')continue;if(d.t&&d.t.some(t=>low.includes(t))){m=d;break;}}
-  const res=m||BOT.def;showTyp(()=>addBot(res.r,res.q),800+Math.random()*400);
+const BOT = {
+  greeting: {
+    t: ['سلام', 'bonjour', 'salut', 'hi', 'hello', 'salam', 'coucou'],
+    r: '👋 وعليكم السلام! مرحبا بك في *Matsennach Morocco* 🇲🇦\n\nشنو الخدمة اللي محتاجة اليوم؟ (Plomberie, Nettoyage, Électricité...)',
+    q: ['Trouver un prestataire', 'Prix en MAD', 'Sécurité du site', 'Devenir prestataire']
+  },
+  provider: {
+    t: ['prestataire', 'trouver', 'service', 'plomb', 'nettoy', 'électric', 'clim', 'jardin', 'info', 'peint'],
+    r: '🛠️ تقدري تشوفي المزودين المتوفرين فـ قسم **Prestataires** وتختاري المدينة والخدمة، أو تضغطي على *Réserver* مباشرة.',
+    q: ['Prix en MAD', 'Sécurité du site', 'Devenir prestataire']
+  },
+  price: {
+    t: ['prix', 'tarif', 'mad', 'combien', 'ثمن', 'بشحال'],
+    r: '💰 الأثمنة كتختلف حسب نوع الخدمة والمدينة (مثلاً Nettoyage من 150 MAD، Plomberie من 200 MAD).',
+    q: ['Trouver un prestataire', 'Devenir prestataire']
+  },
+  security: {
+    t: ['sécurité', 'securite', 'fiable', 'vérifi', 'أمان'],
+    r: '🔒 جميع المزودين كيمرو من التحقق، والدفع والتواصل واضحين قبل تأكيد الحجز.',
+    q: ['Trouver un prestataire', 'Prix en MAD']
+  },
+  become: {
+    t: ['devenir', 'inscription', 'compte', 'prestataire', "s'inscrire"],
+    r: "👷 مرحبا بك! تقدري تفتحي حساب مزود خدمات من زر **S'inscrire** أو نفتحو ليك الفورمولير دابا.",
+    q: ["S'inscrire maintenant", 'Prix en MAD']
+  },
+  def: {
+    r: '✅ وصل ميساجك. قولي ليا المدينة والخدمة اللي بغيتي باش نعاونك، أو استعملي الاختيارات لتحت.',
+    q: ['Trouver un prestataire', 'Prix en MAD', 'Sécurité du site', 'Devenir prestataire']
+  }
+};
+
+let waOpen = false, waMsgCount = 0;
+
+function toggleWA() { waOpen ? closeWA() : openWA2(); }
+
+function openWA2() {
+  waOpen = true;
+  document.getElementById('waWin').classList.add('on');
+  document.getElementById('waN').style.display = 'none';
+  if (waMsgCount === 0) setTimeout(botHi, 400);
 }
-function addBot(text,qr){
-  waMsgCount++;const c=document.getElementById('waM'),time=new Date().toLocaleTimeString('fr-MA',{hour:'2-digit',minute:'2-digit'});
-  const fmt=text.replace(/\*(.*?)\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
-  let h=`<div class="msg b"><div class="bn">Matsennach Morocco</div><div class="mb">${fmt}</div><div class="mt">${time}</div></div>`;
-  if(qr&&qr.length)h+=`<div class="waqr">${qr.map(q=>`<button class="qr" onclick="sendQR('${q}')">${q}</button>`).join('')}</div>`;
-  c.insertAdjacentHTML('beforeend',h);c.scrollTop=c.scrollHeight;
+
+function closeWA() {
+  waOpen = false;
+  document.getElementById('waWin').classList.remove('on');
 }
-function addU(text){const c=document.getElementById('waM'),time=new Date().toLocaleTimeString('fr-MA',{hour:'2-digit',minute:'2-digit'});c.insertAdjacentHTML('beforeend',`<div class="msg u"><div class="mb">${text}</div><div class="mt">${time} ✓✓</div></div>`);c.scrollTop=c.scrollHeight;}
-function showTyp(cb,delay){const c=document.getElementById('waM'),el=document.createElement('div');el.className='msg b';el.id='typ';el.innerHTML='<div class="typ"><span></span><span></span><span></span></div>';c.appendChild(el);c.scrollTop=c.scrollHeight;setTimeout(()=>{const t=document.getElementById('typ');if(t)t.remove();cb();},delay);}
-function openWA(){window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent('Bonjour Matsennach Morocco! Je cherche un prestataire.')}`);}
+
+function botHi() {
+  showTyp(() => addBot(
+    "👋 Bonjour ! Je suis l'assistant *Matsennach Morocco* 🇲🇦\n\nComment puis-je vous aider ?",
+    ['Trouver un prestataire', 'Prix en MAD', 'Sécurité du site', 'Devenir prestataire']
+  ), 900);
+}
+
+function sendMsg() {
+  const inp = document.getElementById('waI');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  addU(txt);
+  setTimeout(() => procMsg(txt), 600);
+}
+
+function sendQR(t) {
+  addU(t);
+  setTimeout(() => procMsg(t), 600);
+}
+
+function procMsg(text) {
+  const low = text.toLowerCase();
+  if (low.includes("s'inscrire") || low.includes('inscrire maintenant') || low.includes('créer mon compte')) {
+    showTyp(() => {
+      addBot("Super ! 🎉 Je vous redirige vers l'inscription.", ['Créer mon compte']);
+      setTimeout(() => openModal('provider'), 400);
+    }, 700);
+    return;
+  }
+  let m = null;
+  for (const [k, d] of Object.entries(BOT)) {
+    if (k === 'def') continue;
+    if (d.t && d.t.some(t => low.includes(t))) { m = d; break; }
+  }
+  const res = m || BOT.def;
+  showTyp(() => addBot(res.r, res.q), 800 + Math.random() * 400);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function addBot(text, qr) {
+  waMsgCount++;
+  const c = document.getElementById('waM');
+  const time = new Date().toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' });
+  const fmt = escapeHtml(text)
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+
+  c.insertAdjacentHTML(
+    'beforeend',
+    `<div class="msg b"><div class="bn">Matsennach Morocco</div><div class="mb">${fmt}</div><div class="mt">${time}</div></div>`
+  );
+
+  if (qr && qr.length) {
+    const qrWrap = document.createElement('div');
+    qrWrap.className = 'waqr';
+    qr.forEach(q => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'qr';
+      btn.textContent = q;
+      btn.addEventListener('click', () => sendQR(q));
+      qrWrap.appendChild(btn);
+    });
+    c.appendChild(qrWrap);
+  }
+
+  c.scrollTop = c.scrollHeight;
+}
+
+function addU(text) {
+  const c = document.getElementById('waM');
+  const time = new Date().toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' });
+  c.insertAdjacentHTML(
+    'beforeend',
+    `<div class="msg u"><div class="mb">${escapeHtml(text)}</div><div class="mt">${time} ✓✓</div></div>`
+  );
+  c.scrollTop = c.scrollHeight;
+}
+
+function showTyp(cb, delay) {
+  const c = document.getElementById('waM');
+  const el = document.createElement('div');
+  el.className = 'msg b';
+  el.id = 'typ';
+  el.innerHTML = '<div class="typ"><span></span><span></span><span></span></div>';
+  c.appendChild(el);
+  c.scrollTop = c.scrollHeight;
+  setTimeout(() => {
+    const t = document.getElementById('typ');
+    if (t) t.remove();
+    cb();
+  }, delay);
+}
+
+function openWA() {
+  window.open(
+    `https://wa.me/${WA_NUM}?text=${encodeURIComponent('Bonjour Matsennach Morocco! Je cherche un prestataire.')}`
+  );
+}
 
 // ══════════════════════════════════════════════
 // TOAST
